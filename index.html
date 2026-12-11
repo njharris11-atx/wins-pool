@@ -112,7 +112,7 @@ const CHAMPIONS = [
   { year: 2019, name: "Keith" },
   { year: 2020, name: "Julian" },
   { year: 2021, name: "Julian" },
-  { year: 2022, name: null, note: "No league this year" },
+  { year: 2022, name: null, note: "Lockout", icon: "☠️" },
   { year: 2023, name: "Bryan" },
   { year: 2024, name: "Nick" },
   { year: 2025, name: "Schmidt" }
@@ -535,7 +535,7 @@ $("defending").innerHTML = defending ? `<div class="big-name">${esc(defending.na
   <div class="sub">${defending.year} champion · currently ${ordinal(standings.find(s=>s.name===defending.name)?.rank||0)} in ${SEASON}</div>` : "";
 $("timeline").innerHTML = CHAMPIONS.map(c => c.name
   ? `<div class="yr"><div class="y">${c.year}</div><div class="t">🏆</div><div class="n">${esc(c.name)}</div></div>`
-  : `<div class="yr none"><div class="y">${c.year}</div><div class="t">—</div><div class="n">${esc(c.note||"No league")}</div></div>`
+  : `<div class="yr none"><div class="y">${c.year}</div><div class="t">${esc(c.icon||"—")}</div><div class="n">${esc(c.note||"No league")}</div></div>`
 ).join("");
 
 /* ---------- Trophy ---------- */
