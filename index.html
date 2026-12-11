@@ -142,14 +142,11 @@ const DRAFT_2026 = ["Jay","Julian","Nick","Matt","Bryan","Schmidt","Tanyon","Tay
 </script>
 <style>
   :root{
-    --bg:#f7f7f5; --panel:#ffffff; --panel-2:#f3f3f1; --line:#e6e6e3; --line-2:#d9d9d5;
-    --text:#111111; --muted:#6b6b6b; --accent:#2f6fed; --accent-soft:#eaf0fe;
-    --gold:#c99a1c; --silver:#8d939c; --bronze:#b06a3b; --red:#e5484d; --green:#2e9e6a;
-    --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.04);
-  }
-  @media (prefers-color-scheme:dark){
-    :root{--bg:#0f0f10;--panel:#18181a;--panel-2:#1f1f22;--line:#2a2a2e;--line-2:#36363b;--text:#f2f2f2;--muted:#9a9aa1;
-      --accent:#6d97ff;--accent-soft:#1c2540;--gold:#e0b43a;--silver:#a9afb8;--bronze:#cf8a5a;--shadow:none}
+    --bg:#0f0f10; --panel:#18181a; --panel-2:#1f1f22; --line:#2a2a2e; --line-2:#36363b;
+    --text:#f2f2f2; --muted:#9a9aa1; --accent:#6d97ff; --accent-soft:#1c2540;
+    --gold:#e0b43a; --silver:#a9afb8; --bronze:#cf8a5a; --red:#ff6b6b; --green:#3ccf8e;
+    --radius:12px; --shadow:none;
+    color-scheme:dark;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -308,7 +305,7 @@ const DRAFT_2026 = ["Jay","Julian","Nick","Matt","Bryan","Schmidt","Tanyon","Tay
   .board tr:last-child td{border-bottom:none}
   .toggle{display:inline-flex;gap:2px;margin-bottom:12px;background:var(--panel-2);padding:3px;border-radius:10px;border:1px solid var(--line)}
   .toggle button{all:unset;cursor:pointer;padding:6px 14px;border-radius:7px;font-size:13px;color:var(--muted);font-weight:500}
-  .toggle button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .toggle button.on{background:var(--line-2);color:var(--text)}
   .hint{font-size:12.5px;color:var(--muted);margin-top:10px}
 
   footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:12.5px;text-align:center}
