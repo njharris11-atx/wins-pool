@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NFL Wins Pool 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+/* =====================================================================
+   WEEKLY UPDATE: EDIT THIS BLOCK ONLY
+   1. Update each team's win count in TEAM_WINS.
+   2. Change LAST_UPDATED.
+   3. Add new posts to the top of NEWS.
+   Totals, rankings and the leader badge all recalculate automatically.
+   ===================================================================== */
+const SEASON = 2026;
+const LAST_UPDATED = "Dec 11, 2026";
+
+const TEAM_WINS = {
+  "Arizona Cardinals": 4,      "Atlanta Falcons": 3,       "Baltimore Ravens": 4,
+  "Buffalo Bills": 10,         "Carolina Panthers": 6,     "Chicago Bears": 10,
+  "Cincinnati Bengals": 8,     "Cleveland Browns": 7,      "Dallas Cowboys": 5,
+  "Denver Broncos": 9,         "Detroit Lions": 9,         "Green Bay Packers": 7,
+  "Houston Texans": 5,         "Indianapolis Colts": 3,    "Jacksonville Jaguars": 8,
+  "Kansas City Chiefs": 9,     "Las Vegas Raiders": 5,     "Los Angeles Chargers": 1,
+  "Los Angeles Rams": 7,       "Miami Dolphins": 1,        "Minnesota Vikings": 10,
+  "New England Patriots": 7,   "New Orleans Saints": 3,    "New York Giants": 7,
+  "New York Jets": 4,          "Philadelphia Eagles": 4,   "Pittsburgh Steelers": 8,
+  "San Francisco 49ers": 11,   "Seattle Seahawks": 7,      "Tampa Bay Buccaneers": 4,
+  "Tennessee Titans": 2,       "Washington Commanders": 5
+};
+
+/* Rosters: listed in draft-pick order for each member */
+const ROSTERS = {
+  "Julian":  ["Buffalo Bills", "San Francisco 49ers", "Tampa Bay Buccaneers", "Cleveland Browns"],
+  "Taylor":  ["Denver Broncos", "Chicago Bears", "Pittsburgh Steelers", "New York Jets"],
+  "Schmidt": ["Kansas City Chiefs", "Green Bay Packers", "New York Giants", "Carolina Panthers"],
+  "Matt":    ["Detroit Lions", "Cincinnati Bengals", "Indianapolis Colts", "Atlanta Falcons"],
+  "Bryan":   ["Seattle Seahawks", "Houston Texans", "Washington Commanders", "Las Vegas Raiders"],
+  "Jay":     ["Los Angeles Rams", "Dallas Cowboys", "Jacksonville Jaguars", "Miami Dolphins"],
+  "Nick":    ["Baltimore Ravens", "Los Angeles Chargers", "Minnesota Vikings", "Arizona Cardinals"],
+  "Tanyon":  ["Philadelphia Eagles", "New England Patriots", "New Orleans Saints", "Tennessee Titans"]
+};
+
+/* Breaking News: newest first. tag options: "Standings", "🔥", "Draft", "League" */
+const NEWS = [
+  { date: "Dec 11, 2026", tag: "Standings",
+    headline: "A Big Weekend at the Top of the Standings",
+    dek: "Three head-to-head games among the top four this week, and a first-vs-second matchup on deck for Week 15.",
+    body: "Week 14 has a lot riding on it for the top of the league. Three games this weekend pit one top-four owner directly against another, which means every result moves the standings both ways.\n\nThe headliner is Sunday night, when Julian's Bills play at Schmidt's Packers. Julian leads the league and Schmidt is three wins back, so this is a real chance for the defending champ to close the gap. Earlier on Sunday, Schmidt's Chiefs visit Matt's Bengals and Matt's Falcons visit Julian's Browns.\n\nTaylor is in a nice spot this week. His Broncos play at his own Jets, so he picks up a win no matter how that game goes.\n\nLooking ahead, Week 15 brings the matchup everyone will be watching: Taylor's Bears at Julian's Bills on Saturday night. First place against second place, separated by a single win." },
+  { date: "Dec 11, 2026", tag: "Standings",
+    headline: "Julian Holds a One-Win Lead, Powered by the Niners and Bills",
+    dek: "Two double-digit teams have carried Julian to the top.",
+    body: "Julian leads the league with 32 wins, one ahead of Taylor at 31. Most of that comes from two teams: the 49ers have 11 wins and the Bills have 10, accounting for 21 of his 32.\n\nSchmidt is in third at 29, with the Chiefs leading the way at 9 wins. After that there's a sizable drop to Matt in fourth at 23, nine wins off the lead." },
+  { date: "Dec 11, 2026", tag: "🔥",
+    headline: "Tanyon Is Stuck in Last Place",
+    dek: "The Titans and Saints have combined for five wins.",
+    body: "Tanyon sits at the bottom of the standings with 16 wins, exactly half of Julian's total. The Titans have 2 wins and the Saints have 3, which has made it tough to keep pace.\n\nThe Patriots have done their part with 7 wins, but with five weeks left, a 16-win deficit is a lot to make up." },
+  { date: "Dec 11, 2026", tag: "League",
+    headline: "The Chargers Have Been the Pool's Biggest Disappointment",
+    dek: "Nick's 14th overall pick has one win.",
+    body: "Nick took the Chargers with the 14th pick, and so far they've produced just one win. That's the lowest total of any team in the pool.\n\nThe only other one-win team is Jay's Dolphins, but they were the final pick of the draft, so expectations were a lot lower. The Chargers were supposed to be one of Nick's core teams." },
+  { date: "Aug 22, 2026", tag: "Draft",
+    headline: "Bryan and Julian Swap the 49ers for the Texans on Draft Day",
+    dek: "A draft-day trade that has turned out to be one of the biggest moves of the season.",
+    body: "On draft day, Bryan traded the San Francisco 49ers (pick 12) to Julian in exchange for the Houston Texans (pick 15).\n\nSo far the trade has worked out heavily in Julian's favor. The 49ers have 11 wins and the Texans have 5, a six-win difference. Without the trade, Julian would be fourth with 26 wins and Bryan would be third with 28, just three off the lead." }
+];
+
+/* Games That Matter: paste the upcoming NFL games here each week (full team names).
+   The site automatically picks out games involving the current top 4 owners' teams
+   and flags head-to-head "swing" games. Remove games once they've been played. */
+const UPCOMING = [
+  // Week 14 (remaining)
+  { week: 14, day: "Sun 12/13", time: "12:00 PM CT", away: "New Orleans Saints",    home: "Carolina Panthers" },
+  { week: 14, day: "Sun 12/13", time: "12:00 PM CT", away: "Kansas City Chiefs",    home: "Cincinnati Bengals" },
+  { week: 14, day: "Sun 12/13", time: "12:00 PM CT", away: "Atlanta Falcons",       home: "Cleveland Browns" },
+  { week: 14, day: "Sun 12/13", time: "12:00 PM CT", away: "Tennessee Titans",      home: "Detroit Lions" },
+  { week: 14, day: "Sun 12/13", time: "12:00 PM CT", away: "Chicago Bears",         home: "Miami Dolphins" },
+  { week: 14, day: "Sun 12/13", time: "12:00 PM CT", away: "Denver Broncos",        home: "New York Jets" },
+  { week: 14, day: "Sun 12/13", time: "12:00 PM CT", away: "Indianapolis Colts",    home: "Philadelphia Eagles" },
+  { week: 14, day: "Sun 12/13", time: "12:00 PM CT", away: "Tampa Bay Buccaneers",  home: "Baltimore Ravens" },
+  { week: 14, day: "Sun 12/13", time: "12:00 PM CT", away: "Houston Texans",        home: "Washington Commanders" },
+  { week: 14, day: "Sun 12/13", time: "3:05 PM CT",  away: "Los Angeles Chargers",  home: "Las Vegas Raiders" },
+  { week: 14, day: "Sun 12/13", time: "3:25 PM CT",  away: "New York Giants",       home: "Seattle Seahawks" },
+  { week: 14, day: "Sun 12/13", time: "3:25 PM CT",  away: "Los Angeles Rams",      home: "San Francisco 49ers" },
+  { week: 14, day: "Sun 12/13", time: "7:20 PM CT",  away: "Buffalo Bills",         home: "Green Bay Packers" },
+  { week: 14, day: "Mon 12/14", time: "7:15 PM CT",  away: "Pittsburgh Steelers",   home: "Jacksonville Jaguars" },
+  // Week 15
+  { week: 15, day: "Thu 12/17", time: "7:15 PM CT",  away: "San Francisco 49ers",   home: "Los Angeles Chargers" },
+  { week: 15, day: "Sat 12/19", time: "4:00 PM CT",  away: "Seattle Seahawks",      home: "Philadelphia Eagles" },
+  { week: 15, day: "Sat 12/19", time: "7:20 PM CT",  away: "Chicago Bears",         home: "Buffalo Bills" },
+  { week: 15, day: "Sun 12/20", time: "12:00 PM CT", away: "Cincinnati Bengals",    home: "Carolina Panthers" },
+  { week: 15, day: "Sun 12/20", time: "12:00 PM CT", away: "Miami Dolphins",        home: "Green Bay Packers" },
+  { week: 15, day: "Sun 12/20", time: "12:00 PM CT", away: "Jacksonville Jaguars",  home: "Houston Texans" },
+  { week: 15, day: "Sun 12/20", time: "12:00 PM CT", away: "Cleveland Browns",      home: "New York Giants" },
+  { week: 15, day: "Sun 12/20", time: "12:00 PM CT", away: "Indianapolis Colts",    home: "Tennessee Titans" },
+  { week: 15, day: "Sun 12/20", time: "12:00 PM CT", away: "Baltimore Ravens",      home: "Pittsburgh Steelers" },
+  { week: 15, day: "Sun 12/20", time: "12:00 PM CT", away: "New Orleans Saints",    home: "Tampa Bay Buccaneers" },
+  { week: 15, day: "Sun 12/20", time: "12:00 PM CT", away: "Atlanta Falcons",       home: "Washington Commanders" },
+  { week: 15, day: "Sun 12/20", time: "3:05 PM CT",  away: "New York Jets",         home: "Arizona Cardinals" },
+  { week: 15, day: "Sun 12/20", time: "3:25 PM CT",  away: "Denver Broncos",        home: "Las Vegas Raiders" },
+  { week: 15, day: "Sun 12/20", time: "3:25 PM CT",  away: "Dallas Cowboys",        home: "Los Angeles Rams" },
+  { week: 15, day: "Sun 12/20", time: "7:20 PM CT",  away: "Detroit Lions",         home: "Minnesota Vikings" },
+  { week: 15, day: "Mon 12/21", time: "7:15 PM CT",  away: "New England Patriots",  home: "Kansas City Chiefs" }
+];
+const TOP_N = 4;  // how many owners at the top of the standings to track
+
+/* Champions Circle */
+const CHAMPIONS = [
+  { year: 2019, name: "Keith" },
+  { year: 2020, name: "Julian" },
+  { year: 2021, name: "Julian" },
+  { year: 2022, name: null, note: "No league this year" },
+  { year: 2023, name: "Bryan" },
+  { year: 2024, name: "Nick" },
+  { year: 2025, name: "Schmidt" }
+];
+
+/* The Trophy: where it lives each year (newest first).
+   Upload the photo to your GitHub repo next to index.html (e.g. a "photos" folder)
+   and put its path in "image", e.g. "photos/trophy-2026.jpg". Leave "" until you have one. */
+const TROPHY = [
+  { year: 2026, holder: "Schmidt", location: "Denver, CO", image: "", caption: "" }
+];
+
+/* 2027 Draft: fill DRAFT_ORDER with 8 names (round 1 order) once it's set.
+   Snake order is applied automatically. Fill DRAFT_PICKS as picks happen,
+   e.g.  DRAFT_PICKS = { 1: "Buffalo Bills", 2: "Detroit Lions" }            */
+const DRAFT_2027 = {
+  date: "TBD",
+  location: "TBD",
+  orderRule: "TBD",
+  DRAFT_ORDER: [],
+  DRAFT_PICKS: {}
+};
+
+/* 2026 draft (for reference on the Draft tab) */
+const DRAFT_2026 = ["Jay","Julian","Nick","Matt","Bryan","Schmidt","Tanyon","Taylor"];
+/* ===================== END OF WEEKLY UPDATE BLOCK ===================== */
+</script>
+<style>
+  :root{
+    --bg:#f7f7f5; --panel:#ffffff; --panel-2:#f3f3f1; --line:#e6e6e3; --line-2:#d9d9d5;
+    --text:#111111; --muted:#6b6b6b; --accent:#2f6fed; --accent-soft:#eaf0fe;
+    --gold:#c99a1c; --silver:#8d939c; --bronze:#b06a3b; --red:#e5484d; --green:#2e9e6a;
+    --radius:12px; --shadow:0 1px 2px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--bg:#0f0f10;--panel:#18181a;--panel-2:#1f1f22;--line:#2a2a2e;--line-2:#36363b;--text:#f2f2f2;--muted:#9a9aa1;
+      --accent:#6d97ff;--accent-soft:#1c2540;--gold:#e0b43a;--silver:#a9afb8;--bronze:#cf8a5a;--shadow:none}
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.55;font-size:15px;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+  h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em}
+  a{color:inherit}
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px}
+
+  /* Header */
+  header{padding:44px 0 8px}
+  .eyebrow{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:6px}
+  header h1{font-size:clamp(30px,5vw,40px);line-height:1.1}
+  .sub{color:var(--muted);font-size:14px;margin-top:6px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin-top:26px}
+  .stat{background:var(--panel);padding:14px 16px}
+  .stat .k{font-size:12px;color:var(--muted)}
+  .stat .v{font-size:17px;font-weight:650;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .v small{font-weight:500;color:var(--muted);font-size:13px}
+
+  /* Nav */
+  nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);margin-top:24px}
+  nav .wrap{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none}
+  nav button{all:unset;cursor:pointer;padding:14px 0 12px;font-size:14px;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s}
+  nav button:hover{color:var(--text)}
+  nav button.active{color:var(--text);border-bottom-color:var(--text)}
+
+  section{display:none;padding:32px 0 64px}
+  section.active{display:block;animation:fade .2s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .sec-head h2{font-size:22px}
+  .sec-head p{margin:0;color:var(--muted);font-size:13px}
+
+  .card,.table,.post,.gtm,.trophy,.board,.yr,.tp{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  /* Standings */
+  .table{overflow:hidden}
+  .row{display:grid;grid-template-columns:44px 1fr 70px 64px 24px;align-items:center;gap:10px;padding:14px 18px;border-top:1px solid var(--line);cursor:pointer;transition:background .12s}
+  .row:first-child{border-top:none}
+  .row.head{cursor:default;font-size:12px;color:var(--muted);padding:10px 18px;font-weight:500}
+  .row:not(.head):hover{background:var(--panel-2)}
+  .rank{font-size:15px;font-weight:600;color:var(--muted)}
+  .rank.r1{color:var(--gold)} .rank.r2{color:var(--silver)} .rank.r3{color:var(--bronze)}
+  .name{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .name .badge{font-size:11px;font-weight:500;padding:1px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .name .badge.champ{background:var(--panel-2);color:var(--muted)}
+  .bar{height:4px;background:var(--panel-2);border-radius:99px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+  .wins{font-size:20px;font-weight:700;text-align:right}
+  .gb{color:var(--muted);text-align:right;font-size:13px}
+  .chev{color:var(--muted);transition:transform .2s;display:flex;justify-content:center}
+  .row.open .chev{transform:rotate(90deg);color:var(--text)}
+  .detail{display:none;padding:4px 18px 18px;background:var(--panel-2);border-top:1px solid var(--line)}
+  .detail.open{display:block}
+  .teams{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  .team{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+  .team .ab{font-size:11px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .team .ab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tc,#888)}
+  .team .tn{font-weight:600;font-size:13.5px;line-height:1.3;margin-top:4px}
+  .team .tw{font-size:24px;font-weight:700;line-height:1.1;margin-top:6px}
+  .team .tw small{font-size:12px;color:var(--muted);font-weight:500;margin-left:2px}
+  .team .rd{font-size:11.5px;color:var(--muted)}
+  .detail .note{font-size:12.5px;color:var(--muted);margin-top:12px}
+
+  /* Games That Matter */
+  .gtm{padding:20px;margin-bottom:16px}
+  .gtm-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .gtm-h h3{font-size:17px}
+  .gtm-h p{margin:0;color:var(--muted);font-size:13px}
+  .wk{margin-top:18px}
+  .wk-t{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:6px}
+  .grp{font-size:12px;color:var(--muted);margin:12px 0 8px}
+  .game{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+  .game.swing{border-color:var(--line-2)}
+  .side{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .side.r{text-align:right;align-items:flex-end}
+  .side .tm{font-weight:600;font-size:14px;display:flex;gap:7px;align-items:center}
+  .side.r .tm{flex-direction:row-reverse}
+  .dot{width:8px;height:8px;border-radius:50%;flex:none}
+  .own{font-size:12px;color:var(--muted)}
+  .own b{color:var(--text);font-weight:600}
+  .own.top b{color:var(--accent)}
+  .mid{text-align:center;font-size:11.5px;color:var(--muted);line-height:1.35}
+  .mid .at{font-size:13px;color:var(--muted)}
+  .impact{grid-column:1/-1;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:8px}
+  .impact b{color:var(--text);font-weight:600}
+  .mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:6px}
+  .mini div{font-size:12.5px;background:var(--panel-2);border-radius:8px;padding:8px 10px;color:var(--muted)}
+  .mini b{color:var(--text);font-weight:600}
+  .mini .rt{font-size:12px}
+  @media (max-width:760px){.game{grid-template-columns:1fr}.side.r{text-align:left;align-items:flex-start}.side.r .tm{flex-direction:row}.mid{text-align:left}}
+
+  /* News */
+  .news{display:grid;gap:12px}
+  .post{padding:22px 24px}
+  .post .meta{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+  .post .tag{font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:999px}
+  .post.Trash .tag{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+  .post.Draft .tag{color:var(--green);background:color-mix(in srgb,var(--green) 12%,transparent)}
+  .post.League .tag{color:var(--muted);background:var(--panel-2)}
+  .post h3{font-size:19px;line-height:1.3;margin:10px 0 6px}
+  .post p{margin:0 0 10px;color:var(--text);opacity:.86;max-width:68ch}
+  .post p:last-child{margin-bottom:0}
+  .post .dek{font-size:15px;color:var(--muted);opacity:1;margin-bottom:12px}
+
+  /* Champions */
+  .champs-top{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .card{padding:18px 20px}
+  .card h3{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0;margin-bottom:10px}
+  .tally{display:flex;flex-direction:column;gap:6px}
+  .tally div{display:flex;justify-content:space-between;align-items:center;font-weight:500}
+  .rings{letter-spacing:2px;font-size:13px}
+  .big-name{font-size:28px;font-weight:700;letter-spacing:-.02em}
+  .timeline{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+  .yr{padding:16px 14px;text-align:center}
+  .yr .y{font-size:12px;color:var(--muted);font-weight:500}
+  .yr .t{font-size:22px;margin:6px 0 2px}
+  .yr .n{font-size:15px;font-weight:650}
+  .yr.none{background:transparent;border-style:dashed;box-shadow:none}
+  .yr.none .n{font-size:12px;font-weight:400;color:var(--muted)}
+  .yr.now{border-color:var(--accent)}
+  .yr.now .n{color:var(--accent)}
+  .yr .sub{font-size:11.5px}
+
+  /* Trophy */
+  .trophy{display:grid;grid-template-columns:1.4fr 1fr;overflow:hidden}
+  .trophy .pic{aspect-ratio:4/3;background:var(--panel-2);display:flex;align-items:center;justify-content:center}
+  .trophy .pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;color:var(--muted);font-size:13px;text-align:center;padding:20px}
+  .ph .big{font-size:40px;opacity:.5}
+  .trophy .info{padding:24px;display:flex;flex-direction:column;gap:16px;justify-content:center}
+  .trophy .lbl{font-size:12px;color:var(--muted)}
+  .trophy .val{font-size:20px;font-weight:650}
+  .trophy .val.gold{color:var(--gold)}
+  .trophy .cap{color:var(--muted);font-style:italic}
+  .trophy-past{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}
+  .tp{overflow:hidden;cursor:pointer}
+  .tp .pic{aspect-ratio:4/3;background:var(--panel-2)}
+  .tp img{width:100%;height:100%;object-fit:cover;display:block}
+  .tp .ph .big{font-size:24px}
+  .tp .m{padding:10px 12px;font-size:12.5px}
+  .tp .m b{margin-right:6px}
+  @media (max-width:760px){.trophy{grid-template-columns:1fr}}
+
+  /* Draft */
+  .draft-info{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .draft-info .card .v{font-size:18px;font-weight:650}
+  .board{overflow-x:auto}
+  .board table{border-collapse:collapse;width:100%;min-width:680px}
+  .board th,.board td{border-bottom:1px solid var(--line);padding:11px 14px;text-align:left;font-size:13.5px}
+  .board th{font-size:12px;font-weight:500;color:var(--muted)}
+  .board td.slot{color:var(--muted)}
+  .board td .pk{display:inline-block;font-size:11px;color:var(--muted);width:24px}
+  .board td.filled{font-weight:500}
+  .board tr:last-child td{border-bottom:none}
+  .toggle{display:inline-flex;gap:2px;margin-bottom:12px;background:var(--panel-2);padding:3px;border-radius:10px;border:1px solid var(--line)}
+  .toggle button{all:unset;cursor:pointer;padding:6px 14px;border-radius:7px;font-size:13px;color:var(--muted);font-weight:500}
+  .toggle button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:10px}
+
+  footer{border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:12.5px;text-align:center}
+
+  @media (max-width:760px){
+    .stats{grid-template-columns:1fr 1fr}
+    .teams{grid-template-columns:1fr 1fr}
+    .row{grid-template-columns:32px 1fr 50px 20px;padding:14px}
+    .row .gb{display:none}
+    .champs-top,.draft-info{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">🏈 NFL Wins Pool</div>
+    <h1><span id="yrLabel"></span> Season</h1>
+    <div class="sub">8 owners · 4 teams each · most combined wins takes it</div>
+    <div class="stats" id="ticker"></div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap" id="tabs">
+    <button data-t="standings" class="active">Standings</button>
+    <button data-t="news">Breaking News</button>
+    <button data-t="champions">Champions Circle</button>
+    <button data-t="draft">2027 Draft</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section id="standings" class="active">
+    <div class="sec-head">
+      <h2>League Standings</h2>
+      <p>Click an owner to see their four teams</p>
+    </div>
+    <div class="table" id="table"></div>
+  </section>
+
+  <section id="news">
+    <div class="sec-head">
+      <h2>Breaking News</h2>
+      <p>League news and the games to watch</p>
+    </div>
+    <div class="gtm" id="gtm"></div>
+    <div class="news" id="newsList"></div>
+  </section>
+
+  <section id="champions">
+    <div class="sec-head">
+      <h2>Champions Circle</h2>
+      <p>Past league winners</p>
+    </div>
+    <div class="champs-top">
+      <div class="card"><h3>Titles by owner</h3><div class="tally" id="tally"></div></div>
+      <div class="card"><h3>Defending champ</h3><div id="defending"></div></div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+
+    <div class="sec-head" style="margin-top:34px">
+      <h2>The Trophy</h2>
+      <p>Where the hardware lives this year</p>
+    </div>
+    <div class="trophy" id="trophy"></div>
+    <div class="trophy-past" id="trophyPast"></div>
+  </section>
+
+  <section id="draft">
+    <div class="sec-head">
+      <h2>2027 Draft</h2>
+      <p>4 rounds · snake order · 32 picks</p>
+    </div>
+    <div class="draft-info" id="draftInfo"></div>
+    <div class="toggle" id="draftToggle">
+      <button data-d="2027" class="on">2027 Board</button>
+      <button data-d="2026">2026 Recap</button>
+    </div>
+    <div class="board" id="board"></div>
+    <div class="hint" id="draftHint"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Last updated <span id="upd"></span> · Built for the boys</div>
+</footer>
+
+<script>
+const TEAM_META = {
+  "Arizona Cardinals":["ARI","#97233F"],"Atlanta Falcons":["ATL","#A71930"],"Baltimore Ravens":["BAL","#241773"],
+  "Buffalo Bills":["BUF","#00338D"],"Carolina Panthers":["CAR","#0085CA"],"Chicago Bears":["CHI","#C83803"],
+  "Cincinnati Bengals":["CIN","#FB4F14"],"Cleveland Browns":["CLE","#FF3C00"],"Dallas Cowboys":["DAL","#869397"],
+  "Denver Broncos":["DEN","#FB4F14"],"Detroit Lions":["DET","#0076B6"],"Green Bay Packers":["GB","#FFB612"],
+  "Houston Texans":["HOU","#A71930"],"Indianapolis Colts":["IND","#002C5F"],"Jacksonville Jaguars":["JAX","#006778"],
+  "Kansas City Chiefs":["KC","#E31837"],"Las Vegas Raiders":["LV","#A5ACAF"],"Los Angeles Chargers":["LAC","#0080C6"],
+  "Los Angeles Rams":["LAR","#FFA300"],"Miami Dolphins":["MIA","#008E97"],"Minnesota Vikings":["MIN","#4F2683"],
+  "New England Patriots":["NE","#C60C30"],"New Orleans Saints":["NO","#D3BC8D"],"New York Giants":["NYG","#0B2265"],
+  "New York Jets":["NYJ","#125740"],"Philadelphia Eagles":["PHI","#004C54"],"Pittsburgh Steelers":["PIT","#FFB612"],
+  "San Francisco 49ers":["SF","#AA0000"],"Seattle Seahawks":["SEA","#69BE28"],"Tampa Bay Buccaneers":["TB","#D50A0A"],
+  "Tennessee Titans":["TEN","#4B92DB"],"Washington Commanders":["WAS","#5A1414"]
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const ordinal = n => n + (["th","st","nd","rd"][(n%100-20)%10] || ["th","st","nd","rd"][n%100] || "th");
+
+/* ---------- Standings ---------- */
+const standings = Object.entries(ROSTERS).map(([name, teams]) => ({
+  name, teams: teams.map((t,i) => ({ t, w: TEAM_WINS[t] ?? 0, round: i+1 })),
+  total: teams.reduce((s,t) => s + (TEAM_WINS[t] ?? 0), 0)
+})).sort((a,b) => b.total - a.total || a.name.localeCompare(b.name));
+
+// shared ranks for ties
+standings.forEach((s,i) => s.rank = i && s.total === standings[i-1].total ? standings[i-1].rank : i+1);
+const lead = standings[0].total, maxT = lead || 1;
+const titles = {}; CHAMPIONS.forEach(c => c.name && (titles[c.name] = (titles[c.name]||0)+1));
+const defending = [...CHAMPIONS].reverse().find(c => c.name);
+
+$("yrLabel").textContent = SEASON;
+$("upd").textContent = LAST_UPDATED;
+
+const allTeams = Object.entries(TEAM_WINS).sort((a,b)=>b[1]-a[1]);
+const owner = t => Object.keys(ROSTERS).find(n => ROSTERS[n].includes(t));
+$("ticker").innerHTML = [
+  ["Leader", `${esc(standings[0].name)} <small>${lead} wins</small>`],
+  ["Lead over 2nd", `${lead - standings[1].total} <small>win${lead - standings[1].total === 1 ? "" : "s"}</small>`],
+  ["Best team", `${esc(TEAM_META[allTeams[0][0]][0])} <small>${allTeams[0][1]} wins · ${esc(owner(allTeams[0][0]))}</small>`],
+  ["Updated", esc(LAST_UPDATED)]
+].map(([k,v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+
+function teamCard(x){
+  const [ab, col] = TEAM_META[x.t] || ["?","#888"];
+  return `<div class="team" style="--tc:${col}">
+    <div class="ab">${ab}</div><div class="tn">${esc(x.t)}</div>
+    <div class="tw">${x.w}<small>W</small></div>
+    <div class="rd">Round ${x.round} pick</div></div>`;
+}
+$("table").innerHTML = `<div class="row head"><div>#</div><div>Owner</div><div class="gb">Back</div><div style="text-align:right">Wins</div><div></div></div>` +
+  standings.map(s => {
+    const best = [...s.teams].sort((a,b)=>b.w-a.w)[0];
+    const badges = (s.rank===1?`<span class="badge">Leader</span>`:"") +
+                   (defending && s.name===defending.name?`<span class="badge champ">Defending champ</span>`:"") +
+                   (titles[s.name]?`<span class="badge champ">${"🏆".repeat(titles[s.name])}</span>`:"");
+    return `<div class="row" data-name="${esc(s.name)}">
+      <div class="rank r${s.rank}">${s.rank}</div>
+      <div><div class="name">${esc(s.name)} ${badges}</div><div class="bar"><i style="width:${(s.total/maxT*100).toFixed(1)}%"></i></div></div>
+      <div class="gb">${s.total===lead?"—":"-"+(lead-s.total)}</div>
+      <div class="wins">${s.total}</div>
+      <div class="chev"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></div>
+    </div>
+    <div class="detail" id="d-${esc(s.name)}">
+      <div class="teams">${s.teams.map(teamCard).join("")}</div>
+      <div class="note">Top team: ${esc(best.t)} (${best.w} wins) · Average ${(s.total/4).toFixed(1)} wins per team</div>
+    </div>`;
+  }).join("");
+
+function toggleOwner(name, scroll){
+  const row = document.querySelector(`.row[data-name="${CSS.escape(name)}"]`);
+  const d = $("d-"+name);
+  const open = !d.classList.contains("open");
+  d.classList.toggle("open", open); row.classList.toggle("open", open);
+  if (scroll) row.scrollIntoView({behavior:"smooth", block:"center"});
+}
+document.querySelectorAll(".row[data-name]").forEach(r => r.onclick = () => toggleOwner(r.dataset.name));
+
+/* ---------- Games That Matter ---------- */
+(function(){
+  const top = standings.slice(0, TOP_N);
+  const rankOf = Object.fromEntries(standings.map(s => [s.name, s.rank]));
+  const topNames = new Set(top.map(s => s.name));
+  const games = UPCOMING.filter(g => topNames.has(owner(g.away)) || topNames.has(owner(g.home)));
+  if (!games.length) { $("gtm").style.display = "none"; return; }
+
+  const sideHTML = (t, right) => {
+    const o = owner(t), [ab, col] = TEAM_META[t] || ["?","#888"];
+    return `<div class="side ${right?"r":""}"><div class="tm"><span class="dot" style="background:${col}"></span>${esc(t)}</div>
+      <div class="own ${topNames.has(o)?"top":""}"><b>${esc(o)}</b> · ${ordinal(rankOf[o])} · ${TEAM_WINS[t]}W</div></div>`;
+  };
+  const card = (g, impact, swing) => `<div class="game ${swing?"swing":""}">${sideHTML(g.away)}
+    <div class="mid"><div class="at">@</div>${esc(g.day)}<br>${esc(g.time)}</div>${sideHTML(g.home, true)}
+    ${impact ? `<div class="impact">${impact}</div>` : ""}</div>`;
+
+  const weeks = [...new Set(games.map(g => g.week))];
+  const html = weeks.map(w => {
+    const wg = games.filter(g => g.week === w);
+    const swing = [], same = [], other = [];
+    wg.forEach(g => {
+      const a = owner(g.away), h = owner(g.home);
+      if (a === h) same.push(g);
+      else if (topNames.has(a) && topNames.has(h)) swing.push(g);
+      else other.push(g);
+    });
+    swing.sort((x,y) => (rankOf[owner(x.away)]+rankOf[owner(x.home)]) - (rankOf[owner(y.away)]+rankOf[owner(y.home)]));
+    other.sort((x,y) => Math.min(rankOf[owner(x.away)],rankOf[owner(x.home)]) - Math.min(rankOf[owner(y.away)],rankOf[owner(y.home)]));
+    let out = `<div class="wk"><div class="wk-t">Week ${w}</div>`;
+    if (swing.length) out += `<div class="grp">🔥 Head-to-head swing games: one top-${TOP_N} owner gains a win, the other doesn't</div>` +
+      swing.map(g => {
+        const a = owner(g.away), h = owner(g.home), gap = Math.abs(standings.find(s=>s.name===a).total - standings.find(s=>s.name===h).total);
+        return card(g, `<b>${esc(a)}</b> (${ordinal(rankOf[a])}) vs <b>${esc(h)}</b> (${ordinal(rankOf[h])}) · currently ${gap === 0 ? "tied" : gap + " win" + (gap>1?"s":"") + " apart"}`, true);
+      }).join("");
+    if (same.length) out += `<div class="grp">🔒 Guaranteed win: owner plays himself</div>` +
+      same.map(g => card(g, `<b>${esc(owner(g.away))}</b> owns both teams. He banks exactly one win no matter who takes it.`, false)).join("");
+    if (other.length) out += `<div class="grp">Other games with top-${TOP_N} teams</div><div class="mini">` +
+      other.map(g => {
+        const a = owner(g.away), h = owner(g.home);
+        const lbl = t => { const o = owner(t); return `<b>${TEAM_META[t][0]}</b> (${esc(o)})`; };
+        return `<div>${lbl(g.away)} @ ${lbl(g.home)} <span class="rt">· ${esc(g.day)}</span></div>`;
+      }).join("") + `</div>`;
+    return out + `</div>`;
+  }).join("");
+
+  $("gtm").innerHTML = `<div class="gtm-h"><h3>Games That Matter</h3>
+    <p>Upcoming games for the top ${TOP_N}: ${top.map(s => esc(s.name)).join(", ")}</p></div>` + html;
+})();
+
+/* ---------- News ---------- */
+$("newsList").innerHTML = NEWS.length ? NEWS.map(n => `
+  <article class="post ${n.tag==="🔥" ? "Trash" : esc((n.tag||"").split(" ")[0])}">
+    <div class="meta"><span class="tag">${esc(n.tag||"News")}</span><span>${esc(n.date)}</span></div>
+    <h3>${esc(n.headline)}</h3>${n.dek ? `<p class="dek">${esc(n.dek)}</p>` : ""}${String(n.body).split(/\n\n+/).map(p => `<p>${esc(p)}</p>`).join("")}
+  </article>`).join("") : `<div class="card">No news yet.</div>`;
+
+/* ---------- Champions ---------- */
+$("tally").innerHTML = Object.entries(titles).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
+  .map(([n,c]) => `<div><span>${esc(n)}</span><span class="rings">${"🏆".repeat(c)}</span></div>`).join("");
+$("defending").innerHTML = defending ? `<div class="big-name">${esc(defending.name)}</div>
+  <div class="sub">${defending.year} champion · currently ${ordinal(standings.find(s=>s.name===defending.name)?.rank||0)} in ${SEASON}</div>` : "";
+$("timeline").innerHTML = CHAMPIONS.map(c => c.name
+  ? `<div class="yr"><div class="y">${c.year}</div><div class="t">🏆</div><div class="n">${esc(c.name)}</div></div>`
+  : `<div class="yr none"><div class="y">${c.year}</div><div class="t">—</div><div class="n">${esc(c.note||"No league")}</div></div>`
+).join("") + `<div class="yr now"><div class="y">${SEASON}</div><div class="t">⏳</div><div class="n">${esc(standings[0].name)}?</div><div class="sub">In progress, current leader</div></div>`;
+
+/* ---------- Trophy ---------- */
+const placeholder = (big) => `<div class="ph"><div class="big">🏆</div>${big ? "Trophy photo coming soon<br><small>Add the image path in the TROPHY block at the top of the file</small>" : "No photo"}</div>`;
+const picHTML = (src, big) => src
+  ? `<img src="${esc(src)}" alt="League trophy" loading="lazy" onerror="this.parentNode.innerHTML=placeholder(${big})">`
+  : placeholder(big);
+function renderTrophy(i){
+  const t = TROPHY[i]; if (!t) { $("trophy").style.display = "none"; return; }
+  $("trophy").innerHTML = `
+    <div class="pic">${picHTML(t.image, true)}</div>
+    <div class="info">
+      <div><div class="lbl">Season</div><div class="val">${t.year}</div></div>
+      <div><div class="lbl">Held by</div><div class="val gold">${esc(t.holder || "TBD")}</div></div>
+      <div><div class="lbl">Current home</div><div class="val">${esc(t.location || "Location TBD")}</div></div>
+      ${t.caption ? `<div class="cap">“${esc(t.caption)}”</div>` : ""}
+    </div>`;
+  $("trophyPast").innerHTML = TROPHY.length > 1 ? TROPHY.map((p,j) => j===i ? "" : `
+    <div class="tp" data-i="${j}"><div class="pic">${picHTML(p.image, false)}</div>
+    <div class="m"><b>${p.year}</b>${esc(p.holder || "")}${p.location ? " · " + esc(p.location) : ""}</div></div>`).join("") : "";
+  document.querySelectorAll(".tp").forEach(el => el.onclick = () => { renderTrophy(+el.dataset.i); $("trophy").scrollIntoView({behavior:"smooth",block:"center"}); });
+}
+renderTrophy(0);
+
+/* ---------- Draft ---------- */
+$("draftInfo").innerHTML = [["Draft date",DRAFT_2027.date],["Location",DRAFT_2027.location],["Order set by",DRAFT_2027.orderRule]]
+  .map(([k,v]) => `<div class="card"><h3>${k}</h3><div class="v">${esc(v)}</div></div>`).join("");
+
+const PICKS_2026 = {}; // from the 2026 Draft sheet
+["Los Angeles Rams","Buffalo Bills","Baltimore Ravens","Detroit Lions","Seattle Seahawks","Kansas City Chiefs","Philadelphia Eagles","Denver Broncos",
+ "Chicago Bears","New England Patriots","Green Bay Packers","San Francisco 49ers","Cincinnati Bengals","Los Angeles Chargers","Houston Texans","Dallas Cowboys",
+ "Jacksonville Jaguars","Tampa Bay Buccaneers","Minnesota Vikings","Indianapolis Colts","Washington Commanders","New York Giants","New Orleans Saints","Pittsburgh Steelers",
+ "New York Jets","Tennessee Titans","Carolina Panthers","Las Vegas Raiders","Atlanta Falcons","Arizona Cardinals","Cleveland Browns","Miami Dolphins"
+].forEach((t,i) => PICKS_2026[i+1] = t);
+
+function renderBoard(which){
+  const is27 = which === "2027";
+  const order = is27 ? DRAFT_2027.DRAFT_ORDER : DRAFT_2026;
+  const picks = is27 ? DRAFT_2027.DRAFT_PICKS : PICKS_2026;
+  const slots = order.length === 8 ? order : Array.from({length:8},(_,i)=>`Slot ${i+1}`);
+  let rows = "";
+  slots.forEach((who, i) => {
+    let cells = "";
+    for (let r = 0; r < 4; r++){
+      const pos = r % 2 === 0 ? i : 7 - i;        // snake
+      const pick = r*8 + pos + 1;
+      const t = picks[pick];
+      cells += `<td class="${t?"filled":"slot"}"><span class="pk">${pick}</span>${t ? esc(t) + (is27?"":` <span style="color:var(--muted);font-weight:400">· ${TEAM_WINS[t]}W</span>`) : "—"}</td>`;
+    }
+    rows += `<tr><td><b>${esc(who)}</b></td>${cells}</tr>`;
+  });
+  $("board").innerHTML = `<table><thead><tr><th>Owner</th><th>Round 1</th><th>Round 2</th><th>Round 3</th><th>Round 4</th></tr></thead><tbody>${rows}</tbody></table>`;
+  $("draftHint").textContent = is27
+    ? (order.length === 8 ? "Picks fill in as they're made." : "Draft order not set yet. Slots fill in once the order is announced.")
+    : "2026 draft as originally picked, with current win totals. Draft-day trade (8/22/26): Bryan sent the 49ers to Julian for the Texans.";
+}
+document.querySelectorAll("#draftToggle button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("#draftToggle button").forEach(x => x.classList.toggle("on", x===b));
+  renderBoard(b.dataset.d);
+});
+renderBoard("2027");
+
+/* ---------- Tabs ---------- */
+function show(t){
+  document.querySelectorAll("section").forEach(s => s.classList.toggle("active", s.id===t));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.t===t));
+  history.replaceState(null, "", "#"+t);
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => show(b.dataset.t));
+if (location.hash && $(location.hash.slice(1))) show(location.hash.slice(1));
+</script>
+</body>
+</html>
