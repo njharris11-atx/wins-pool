@@ -536,7 +536,7 @@ $("defending").innerHTML = defending ? `<div class="big-name">${esc(defending.na
 $("timeline").innerHTML = CHAMPIONS.map(c => c.name
   ? `<div class="yr"><div class="y">${c.year}</div><div class="t">🏆</div><div class="n">${esc(c.name)}</div></div>`
   : `<div class="yr none"><div class="y">${c.year}</div><div class="t">—</div><div class="n">${esc(c.note||"No league")}</div></div>`
-).join("") + `<div class="yr now"><div class="y">${SEASON}</div><div class="t">⏳</div><div class="n">${esc(standings[0].name)}?</div><div class="sub">In progress, current leader</div></div>`;
+).join("");
 
 /* ---------- Trophy ---------- */
 const placeholder = (big) => `<div class="ph"><div class="big">🏆</div>${big ? "Trophy photo coming soon<br><small>Add the image path in the TROPHY block at the top of the file</small>" : "No photo"}</div>`;
